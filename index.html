@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Museo ni Ashley</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -151,6 +151,12 @@ Best played in landscape
 </div>
 </div>
 
+<div id="rotate">
+<div id="rico">📱</div>
+<p>Please rotate your phone</p>
+<p class="rsub">Landscape is best for Museo ni Ashley</p>
+</div>
+
 <audio id="song" src="song.mp3" loop preload="none"></audio>
 <audio id="gs1" src="s2.mp3" preload="none"></audio>
 <audio id="gs2" src="s3.mp3" preload="none"></audio>
@@ -219,6 +225,9 @@ document.documentElement.style.setProperty("--s",s);
 }
 
 window.addEventListener("resize",fit);
+window.addEventListener("orientationchange",function(){
+setTimeout(fit,200);
+});
 fit();
 
 function split(el,start){
@@ -411,6 +420,30 @@ meSay(talk.like[i%talk.like.length]);
 });
 }
 
+function lockLand(){
+if(!window.matchMedia("(pointer:coarse)").matches){
+return;
+}
+try{
+let d=document.documentElement;
+let rq=d.requestFullscreen||d.webkitRequestFullscreen;
+if(!rq){
+return;
+}
+let r=rq.call(d);
+let lk=function(){
+if(screen.orientation&&screen.orientation.lock){
+screen.orientation.lock("landscape").catch(function(){});
+}
+};
+if(r&&r.then){
+r.then(lk).catch(function(){});
+}else{
+lk();
+}
+}catch(e){}
+}
+
 function begin(){
 if(started){
 return;
@@ -418,10 +451,13 @@ return;
 ipanel.classList.remove("open");
 intro.classList.add("leave");
 pad.classList.add("on");
+document.body.classList.add("playing");
 started=true;
+lockLand();
 fit();
 setTimeout(function(){
 intro.style.display="none";
+fit();
 },700);
 }
 
